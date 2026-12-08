@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import type { TankerEntry } from "../../types/invoice";
 import { EMPTY_TANKER_ENTRY } from "../../types/invoice";
 import TankerEntryCard from "./TankerEntryCard";
+import { Truck } from "lucide-react";
 
 interface Props {
   entries: TankerEntry[];
@@ -35,42 +36,56 @@ export default function TankerEntries({ entries, onChange }: Props) {
   };
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">
-            Tanker Entries
-          </h2>
-          <p className="text-sm text-gray-500">
-            Add loading and unloading details for each trip.
-          </p>
-        </div>
+ <section className="space-y-5">
 
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
-          {entries.length} {entries.length === 1 ? "Entry" : "Entries"}
-        </span>
+  {/* Section Header */}
+  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-indigo-50 p-5">
+
+    <div className="flex items-center gap-3">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-200">
+        <Truck size={23} />
       </div>
 
-      <div className="space-y-3">
-        {entries.map((entry, index) => (
-          <TankerEntryCard
-            key={index}
-            index={index}
-            data={entry}
-            onChange={updateEntry}
-            onRemove={removeEntry}
-          />
-        ))}
+      <div>
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">
+          Tanker Entries
+        </h2>
       </div>
+    </div>
 
-      <button
-        type="button"
-        onClick={addEntry}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-400 bg-blue-50/50 px-4 py-3 font-medium text-blue-700 transition hover:bg-blue-50"
-      >
-        <Plus size={18} />
-        Add Tanker Entry
-      </button>
-    </section>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-2 text-sm font-semibold text-blue-700 shadow-sm">
+      <Truck size={15} />
+      {entries.length} {entries.length === 1 ? "Entry" : "Entries"}
+    </span>
+
+  </div>
+
+  {/* Tanker Cards */}
+  <div className="space-y-4">
+    {entries.map((entry, index) => (
+      <TankerEntryCard
+        key={index}
+        index={index}
+        data={entry}
+        onChange={updateEntry}
+        onRemove={removeEntry}
+      />
+    ))}
+  </div>
+
+  {/* Add Entry Button */}
+  <button
+    type="button"
+    onClick={addEntry}
+    className="group flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/40 px-4 py-4 font-semibold text-blue-700 transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-sm active:scale-[0.99]"
+  >
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+      <Plus size={19} />
+    </span>
+
+    Add Another Tanker Entry
+  </button>
+
+</section>
   );
 }

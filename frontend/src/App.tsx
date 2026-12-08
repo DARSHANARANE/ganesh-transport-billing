@@ -5,7 +5,15 @@ import AddInvoice from './pages/AddInvoice'
 import Invoices from './pages/Invoices'
 import EditInvoice from "./pages/EditInvoice";
 
+import { useEffect } from "react";
+import { wakeUpServer } from "./services/healthService";
+
 function App() {
+
+  useEffect(() => {
+    wakeUpServer();
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

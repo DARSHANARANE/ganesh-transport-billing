@@ -8,6 +8,15 @@ interface InvoiceResponse {
   data: Invoice[];
 }
 
+interface InvoicePayload {
+  to: string;
+  gstTin: string;
+  tankerEntries: TankerEntry[];
+  grandTotal: string;
+  advancePayment: string;
+  payableAmount: string;
+}
+
 export const getInvoices = async (): Promise<Invoice[]> => {
   const response = await fetch(`${API_BASE_URL}/invoices`);
 
@@ -20,15 +29,9 @@ export const getInvoices = async (): Promise<Invoice[]> => {
   return result.data;
 };
 
-export const createInvoice = async (invoiceData: {
-  to: string;
-  summaryFrom: string;
-  summaryTo: string;
-  gstTin: string;
-  tankerEntries: TankerEntry[];
-  grandTotal: string;
-  payableAmount: string;
-}): Promise<Invoice> => {
+export const createInvoice = async (
+  invoiceData: InvoicePayload
+): Promise<Invoice> => {
   const response = await fetch(`${API_BASE_URL}/invoices`, {
     method: "POST",
     headers: {
@@ -57,15 +60,7 @@ export const getInvoicePDFUrl = (
 
 export const updateInvoice = async (
   invoiceId: string,
-  invoiceData: {
-    to: string;
-    summaryFrom: string;
-    summaryTo: string;
-    gstTin: string;
-    tankerEntries: TankerEntry[];
-    grandTotal: string;
-    payableAmount: string;
-  }
+  invoiceData: InvoicePayload
 ): Promise<Invoice> => {
   const response = await fetch(
     `${API_BASE_URL}/invoices/${invoiceId}`,
@@ -103,8 +98,9 @@ export const getInvoiceById = async (
   return result.data;
 };
 
-
-export const deleteInvoice = async (invoiceId: string): Promise<void> => {
+export const deleteInvoice = async (
+  invoiceId: string
+): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/invoices/${invoiceId}`, {
     method: "DELETE",
   });

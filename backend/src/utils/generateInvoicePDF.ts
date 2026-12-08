@@ -1,12 +1,11 @@
 
 import PDFDocument from "pdfkit";
 import type { IInvoice } from "../models/Invoice.js";
+
 interface InvoicePDFData {
   billNumber: string;
   billDate: string;
   to: string;
-  summaryFrom: string;
-  summaryTo: string;
   gstTin: string;
   tankerEntries: {
     loadingDate: string;
@@ -22,15 +21,9 @@ interface InvoicePDFData {
     balanceAmount: string;
   }[];
   grandTotal: string;
+  advancePayment: string;
   payableAmount: string;
   companySnapshot: {
-    bank: {
-      accountHolder: string;
-      bankName: string;
-      branch: string;
-      accountNumber: string;
-      ifsc: string;
-    };
     transporter: {
       name: string;
       post: string;
@@ -38,6 +31,7 @@ interface InvoicePDFData {
       district: string;
       state: string;
       pincode: string;
+      mobile: string;
     };
   };
 }
@@ -61,14 +55,6 @@ export const generateInvoicePDF = (invoice: IInvoice) => {
 
   doc.text(`BILL DATE: ${invoice.billDate}`, pageWidth - 190, 45);
   doc.text(`BILL NO: ${invoice.billNumber}`, pageWidth - 190, 75);
-
-  // Bill summary
-  doc.font("Helvetica-Bold").fontSize(10);
-  doc.text(
-    `BILL SUMMARY  ${invoice.summaryFrom} TO ${invoice.summaryTo}`,
-    margin,
-    110
-  );
 
   // Tanker table
   const columns = [
@@ -114,9 +100,7 @@ export const generateInvoicePDF = (invoice: IInvoice) => {
 
   doc.font("Helvetica").fontSize(7);
 
-  const entries = invoice.tankerEntries.length
-    ? invoice.tankerEntries
-    : [];
+  const entries = invoice.tankerEntries || [];
 
   entries.forEach((entry, index) => {
     const values: Record<string, string> = {
@@ -160,47 +144,36 @@ export const generateInvoicePDF = (invoice: IInvoice) => {
 
     y += rowHeight;
   }
-
-  // Bank details
-  const bank = invoice.companySnapshot.bank;
-
-  doc.font("Helvetica-Bold").fontSize(9);
-  doc.text("ACCOUNTS DETAILS", margin, y + 8);
-
-  doc.rect(margin, y + 22, 230, 90).stroke();
-
+  // Payment Summary
   doc.font("Helvetica").fontSize(8);
-  doc.text(
-    `${bank.accountHolder}\n${bank.bankName}\nBRANCH: ${bank.branch}\nACCOUNT NO: ${bank.accountNumber}\nIFSC CODE: ${bank.ifsc}`,
-    margin + 6,
-    y + 28,
-    { lineGap: 4 }
-  );
-
-  // Payment summary
+  doc.font("Helvetica").fontSize(8);
   const summaryX = pageWidth - 220;
 
-  doc.font("Helvetica-Bold").fontSize(10);
-  doc.text("GRAND TOTAL", summaryX, y + 20);
-  doc.text(invoice.grandTotal, summaryX + 110, y + 20);
+  doc.font("Helvetica-Bold").fontSize(8);
+  doc.rect(margin+ 36, y + 20, 200, 70).stroke();
+  doc.text("GRAND TOTAL", margin + 44, y + 30);
+  doc.text(` ${invoice.grandTotal || "0"}`, margin + 200, y + 30);
 
-  doc.text("PAYABLE AMOUNT", summaryX, y + 55);
-  doc.text(invoice.payableAmount, summaryX + 110, y + 55);
+  doc.text("ADVANCE PAYMENT", margin + 44, y + 50);
+  doc.text(`${invoice.advancePayment || "0"}`, margin + 200, y + 50);
+
+  doc.text("PAYABLE AMOUNT", margin + 44, y + 70);
+  doc.text(`${invoice.payableAmount || "0"}`, margin + 200, y + 70);
 
   // Footer
   const transporter = invoice.companySnapshot.transporter;
 
-  doc.font("Helvetica").fontSize(10);
-  doc.text("THANK YOU", summaryX + 30, y + 105);
+  doc.font("Helvetica-Bold").fontSize(10);
+  doc.text("THANK YOU", summaryX-200 , y + 150);
 
   doc.font("Helvetica-Bold").fontSize(10);
-  doc.text(transporter.name, summaryX - 10, y + 145);
+  doc.text(transporter.name, summaryX + 30, y + 30);
 
   doc.font("Helvetica").fontSize(9);
   doc.text(
-    `Post: ${transporter.post}\nTal: ${transporter.taluka}, Dist: ${transporter.district}\n${transporter.state} - ${transporter.pincode}`,
-    summaryX - 10,
-    y + 160,
+    `Mobile: ${transporter.mobile || "-"}\nPost: ${transporter.post}\nTal: ${transporter.taluka}, Dist: ${transporter.district}\n${transporter.state} - ${transporter.pincode}`,
+    summaryX+30,
+    y + 50,
     { lineGap: 3 }
   );
 

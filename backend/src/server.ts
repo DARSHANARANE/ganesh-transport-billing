@@ -14,7 +14,15 @@ app.use(express.json());
 app.get("/", (_req, res) => {
   res.json({
     success: true,
-    message: "Ganesh Transport Billing API is running!",
+    message: "Shri Ganesh Transport Billing API is running!",
+  });
+});
+
+// Health check route
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Shri Ganesh Transport API is awake",
   });
 });
 

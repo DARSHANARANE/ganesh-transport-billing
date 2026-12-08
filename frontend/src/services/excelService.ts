@@ -8,8 +8,6 @@ export const exportInvoicesToExcel = (invoices: Invoice[]) => {
       "Bill Number": index === 0 ? invoice.billNumber : "",
       "Bill Date": index === 0 ? invoice.billDate : "",
       "Client Name": index === 0 ? invoice.to : "",
-      "Period From": index === 0 ? invoice.summaryFrom : "",
-      "Period To": index === 0 ? invoice.summaryTo : "",
       "GST TIN": index === 0 ? invoice.gstTin : "",
       "Tanker Number": entry.tankerNumber,
       "Loading Date": entry.loadingDate,
@@ -23,6 +21,7 @@ export const exportInvoicesToExcel = (invoices: Invoice[]) => {
       "Diesel Amount": entry.dieselAmount,
       "Balance Amount": entry.balanceAmount,
       "Grand Total": index === 0 ? invoice.grandTotal : "",
+      "Advance Payment": index === 0 ? invoice.advancePayment || "0" : "",
       "Payable Amount": index === 0 ? invoice.payableAmount : "",
     }))
   );

@@ -30,14 +30,13 @@ const invoiceSchema = new Schema(
       required: true,
     },
     to: { type: String, required: true },
-    summaryFrom: { type: String, default: "" },
-    summaryTo: { type: String, default: "" },
     gstTin: { type: String, default: "" },
     tankerEntries: {
       type: [tankerEntrySchema],
       default: [],
     },
     grandTotal: { type: String, required: true },
+    advancePayment: { type: String, default: "0" },
     payableAmount: { type: String, required: true },
     companySnapshot: {
       type: Schema.Types.Mixed,
@@ -46,14 +45,8 @@ const invoiceSchema = new Schema(
   },
   { timestamps: true }
 );
+
 export interface ICompanySnapshot {
-  bank: {
-    accountHolder: string;
-    bankName: string;
-    branch: string;
-    accountNumber: string;
-    ifsc: string;
-  };
   transporter: {
     name: string;
     post: string;
@@ -61,14 +54,14 @@ export interface ICompanySnapshot {
     district: string;
     state: string;
     pincode: string;
+    mobile: string;
   };
 }
+
 export interface IInvoice extends Document {
   billNumber: string;
   billDate: string;
   to: string;
-  summaryFrom: string;
-  summaryTo: string;
   gstTin: string;
   tankerEntries: Array<{
     loadingDate: string;
@@ -84,8 +77,9 @@ export interface IInvoice extends Document {
     balanceAmount: string;
   }>;
   grandTotal: string;
+  advancePayment: string;
   payableAmount: string;
- companySnapshot: ICompanySnapshot;
+  companySnapshot: ICompanySnapshot;
 }
 
 const Invoice = mongoose.model<IInvoice>("Invoice", invoiceSchema);

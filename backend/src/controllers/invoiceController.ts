@@ -7,22 +7,58 @@ import generateBillNumber from "../utils/generateBillNumber.js";
 import { COMPANY_DETAILS } from "../config/company.js";
 import { generateInvoicePDF } from "../utils/generateInvoicePDF.js";
 
+const calculatePayment = (
+  grandTotal: unknown,
+  advancePayment: unknown
+) => {
+  if (
+    grandTotal === undefined ||
+    grandTotal === null ||
+    grandTotal === ""
+  ) {
+    return null;
+  }
+
+  const grandTotalValue = Number(grandTotal);
+
+  const advancePaymentValue =
+    advancePayment === undefined ||
+    advancePayment === null ||
+    advancePayment === ""
+      ? 0
+      : Number(advancePayment);
+
+  if (
+    !Number.isFinite(grandTotalValue) ||
+    !Number.isFinite(advancePaymentValue) ||
+    grandTotalValue < 0 ||
+    advancePaymentValue < 0 ||
+    advancePaymentValue > grandTotalValue
+  ) {
+    return null;
+  }
+
+  return {
+    grandTotal: String(grandTotalValue),
+    advancePayment: String(advancePaymentValue),
+    payableAmount: String(grandTotalValue - advancePaymentValue),
+  };
+};
+
 export const createInvoice = async (req: Request, res: Response) => {
   try {
     const {
       to,
-      summaryFrom,
-      summaryTo,
       gstTin,
       tankerEntries,
       grandTotal,
-      payableAmount,
+      advancePayment,
     } = req.body;
 
-    if (!to || !grandTotal || !payableAmount) {
+    if (!to?.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Please provide all required invoice details.",
+        message: "Please provide the client name.",
       });
     }
 
@@ -32,6 +68,20 @@ export const createInvoice = async (req: Request, res: Response) => {
         message: "At least one tanker entry is required.",
       });
     }
+
+    const payment = calculatePayment(grandTotal, advancePayment);
+
+    if (!payment) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid payment amounts.",
+      });
+    }
+
+    // Remove any old tanker-level advancePayment values.
+    const cleanedTankerEntries = tankerEntries.map(
+      ({ advancePayment: _removed, ...entry }) => entry
+    );
 
     const billNumber = await generateBillNumber();
 
@@ -45,14 +95,13 @@ export const createInvoice = async (req: Request, res: Response) => {
     const invoice = await Invoice.create({
       billNumber,
       billDate,
-      to,
-      summaryFrom,
-      summaryTo,
+      to: to.trim(),
       gstTin,
-      tankerEntries,
-      grandTotal,
-      payableAmount,
-      companySnapshot: COMPANY_DETAILS,
+      tankerEntries: cleanedTankerEntries,
+      ...payment,
+      companySnapshot: {
+        transporter: COMPANY_DETAILS.transporter,
+      },
     });
 
     return res.status(201).json({
@@ -92,7 +141,7 @@ export const getInvoices = async (_req: Request, res: Response) => {
 export const updateInvoice = async (
   req: Request,
   res: Response
- ): Promise<Response | void> => {
+): Promise<Response | void> => {
   try {
     const { id } = req.params;
 
@@ -105,18 +154,16 @@ export const updateInvoice = async (
 
     const {
       to,
-      summaryFrom,
-      summaryTo,
       gstTin,
       tankerEntries,
       grandTotal,
-      payableAmount,
+      advancePayment,
     } = req.body;
 
-    if (!to || !grandTotal || !payableAmount) {
+    if (!to?.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Please provide all required invoice details.",
+        message: "Please provide the client name.",
       });
     }
 
@@ -127,17 +174,27 @@ export const updateInvoice = async (
       });
     }
 
+    const payment = calculatePayment(grandTotal, advancePayment);
+
+    if (!payment) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid payment amounts.",
+      });
+    }
+
+    const cleanedTankerEntries = tankerEntries.map(
+      ({ advancePayment: _removed, ...entry }) => entry
+    );
+
     const invoice = await Invoice.findByIdAndUpdate(
       id,
       {
         $set: {
-          to,
-          summaryFrom,
-          summaryTo,
+          to: to.trim(),
           gstTin,
-          tankerEntries,
-          grandTotal,
-          payableAmount,
+          tankerEntries: cleanedTankerEntries,
+          ...payment,
         },
       },
       {
@@ -251,7 +308,6 @@ export const getInvoiceById = async (
   }
 };
 
-
 export const deleteInvoice = async (
   req: Request,
   res: Response
@@ -262,7 +318,7 @@ export const deleteInvoice = async (
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid invoice ID",
+        message: "Invalid invoice ID.",
       });
     }
 
@@ -271,20 +327,20 @@ export const deleteInvoice = async (
     if (!deletedInvoice) {
       return res.status(404).json({
         success: false,
-        message: "Invoice not found",
+        message: "Invoice not found.",
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Invoice deleted successfully",
+      message: "Invoice deleted successfully.",
     });
   } catch (error) {
     console.error("Delete invoice error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to delete invoice",
+      message: "Failed to delete invoice.",
     });
   }
 };

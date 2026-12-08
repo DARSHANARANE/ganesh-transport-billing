@@ -28,7 +28,7 @@ export default function Sidebar() {
             <Truck size={23} />
           </div>
           <div>
-            <h1 className="font-bold text-lg">Ganesh Transport</h1>
+            <h1 className="font-bold text-lg"> Shri Ganesh Transport</h1>
             <p className="text-xs text-slate-500">Billing Management</p>
           </div>
         </div>

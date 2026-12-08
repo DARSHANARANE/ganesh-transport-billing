@@ -27,26 +27,17 @@ export const EMPTY_TANKER_ENTRY: TankerEntry = {
   balanceAmount: "",
 };
 
-
 export interface Invoice {
   _id: string;
   billNumber: string;
   billDate: string;
   to: string;
-  summaryFrom: string;
-  summaryTo: string;
   gstTin: string;
   tankerEntries: TankerEntry[];
   grandTotal: string;
+  advancePayment: string;
   payableAmount: string;
   companySnapshot: {
-    bank: {
-      accountHolder: string;
-      bankName: string;
-      branch: string;
-      accountNumber: string;
-      ifsc: string;
-    };
     transporter: {
       name: string;
       post: string;
@@ -54,6 +45,7 @@ export interface Invoice {
       district: string;
       state: string;
       pincode: string;
+      mobile: string;
     };
   };
   createdAt: string;
